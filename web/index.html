@@ -21,9 +21,23 @@
     </div>
   </header>
 
+  <nav id="role-nav" class="subnav" aria-label="Primary sections">
+    <div id="nav-links" class="subnav-links">
+      <button type="button" class="nav-btn active" data-view="search" data-roles="guest,passenger">Search Trips</button>
+      <button type="button" class="nav-btn hidden" data-view="bookings" data-roles="passenger">My Bookings</button>
+      <button type="button" class="nav-btn hidden" data-view="payments" data-roles="passenger">Payments</button>
+      <button type="button" class="nav-btn" data-view="ai" data-roles="guest,passenger">AI Trip Search</button>
+      <button type="button" class="nav-btn" data-view="advisories" data-roles="guest,passenger">Travel Advisories</button>
+      <button type="button" class="nav-btn hidden" data-view="operator-dashboard" data-roles="operator">Dashboard</button>
+      <button type="button" class="nav-btn hidden" data-view="operator-bookings" data-roles="operator">Booking Overview</button>
+      <button type="button" class="nav-btn hidden" data-view="operator-holds" data-roles="operator">Release Stale Holds</button>
+    </div>
+    <button type="button" id="logout-btn" class="btn btn-outline hidden">Logout</button>
+  </nav>
+
   <main class="container">
-    <section class="controls-grid">
-      <section class="panel">
+    <section id="auth-controls-area" class="controls-grid">
+      <section id="search-panel" class="panel">
         <h2>Find Intercity Trips</h2>
         <form id="search-form" class="form-stack">
           <div class="field-row">
@@ -41,13 +55,13 @@
             </div>
           </div>
           <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Search Trips</button>
+            <button type="submit" id="search-submit-btn" class="btn btn-primary">Search Trips</button>
           </div>
         </form>
       </section>
 
-      <section class="panel">
-        <h2>Passenger Sign In</h2>
+      <section id="login-panel" class="panel">
+        <h2>Account Sign In</h2>
         <form id="login-form" class="form-stack">
           <div class="field-row">
             <div class="field">
@@ -60,18 +74,199 @@
             </div>
           </div>
           <div class="form-actions">
-            <button type="submit" class="btn btn-secondary">Sign In</button>
+            <button type="submit" id="login-submit-btn" class="btn btn-secondary">Sign In</button>
           </div>
         </form>
       </section>
+
+      <section id="session-panel" class="panel hidden">
+        <h2>Signed-In Account</h2>
+        <div class="session-details">
+          <p id="session-user-name" class="session-name"></p>
+          <p id="session-user-meta" class="session-meta"></p>
+        </div>
+      </section>
     </section>
 
-    <section class="status-bar" aria-live="polite">
+    <section id="status-bar" class="status-bar" aria-live="polite">
       <p id="message" class="message-text">Loading trips...</p>
     </section>
 
-    <section id="trip-list" class="trip-grid"></section>
+    <section id="view-search" class="view-section">
+      <section id="trip-list" class="trip-grid"></section>
+    </section>
+
+    <section id="view-bookings" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h2>My Bookings</h2>
+          <p class="section-sub">View held, confirmed, boarded, completed, and cancelled bookings.</p>
+        </div>
+        <div class="section-controls">
+          <label for="bookings-status-filter" class="sr-only">Filter bookings by status</label>
+          <select id="bookings-status-filter" class="select-input">
+            <option value="">All statuses</option>
+            <option value="held">Held</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="boarded">Boarded</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <button type="button" id="refresh-bookings-btn" class="btn btn-secondary">Refresh</button>
+        </div>
+      </div>
+      <div id="bookings-list" class="cards-list"></div>
+      <div id="bookings-pagination" class="pagination-bar hidden">
+        <button type="button" id="bookings-prev-btn" class="btn btn-outline-dark">Previous</button>
+        <span id="bookings-page-info" class="page-info"></span>
+        <button type="button" id="bookings-next-btn" class="btn btn-outline-dark">Next</button>
+      </div>
+    </section>
+
+    <section id="view-payments" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h2>Pending Payments</h2>
+          <p class="section-sub">Complete simulated desk payment for your held bookings before the 15-minute hold expires.</p>
+        </div>
+        <div class="section-controls">
+          <button type="button" id="refresh-payments-btn" class="btn btn-secondary">Refresh</button>
+        </div>
+      </div>
+      <div id="payments-summary" class="summary-strip hidden"></div>
+      <div id="payments-list" class="cards-list"></div>
+    </section>
+
+    <section id="view-ai" class="view-section hidden">
+      <section class="panel view-panel">
+        <div class="section-header compact">
+          <div>
+            <h2>AI Trip Search</h2>
+            <p class="section-sub">Natural-language trip finder powered by the offline mock LLM parser.</p>
+          </div>
+          <span class="mode-badge">Offline Mock LLM</span>
+        </div>
+        <form id="ai-search-form" class="form-stack">
+          <div class="field-row">
+            <div class="field">
+              <label for="ai-query-input">Describe your trip</label>
+              <input type="text" id="ai-query-input" name="query" placeholder="Find an affordable AC bus from Pune to Goa.">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="ai-submit-btn" class="btn btn-primary">Run AI Search</button>
+          </div>
+        </form>
+        <div id="ai-parsed-box" class="parsed-box hidden">
+          <h3>Interpreted Search Filters</h3>
+          <div id="ai-parsed-chips" class="chips-row"></div>
+        </div>
+      </section>
+      <section id="ai-trip-list" class="trip-grid"></section>
+    </section>
+
+    <section id="view-advisories" class="view-section hidden">
+      <section class="panel view-panel">
+        <div class="section-header compact">
+          <div>
+            <h2>Travel Advisories</h2>
+            <p class="section-sub">Search SeatDesk policies using offline hashed bag-of-words similarity.</p>
+          </div>
+          <span class="mode-badge">Policy Search</span>
+        </div>
+        <form id="advisory-search-form" class="form-stack">
+          <div class="field-row">
+            <div class="field field-wide">
+              <label for="advisory-query-input">Policy question or keywords</label>
+              <input type="text" id="advisory-query-input" name="q" placeholder="e.g. refund for cancelling a ticket">
+            </div>
+            <div class="field field-narrow">
+              <label for="advisory-top-k">Top Results</label>
+              <select id="advisory-top-k" class="select-input">
+                <option value="3" selected>Top 3</option>
+                <option value="5">Top 5</option>
+                <option value="8">All 8</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="advisory-submit-btn" class="btn btn-secondary">Search Advisories</button>
+          </div>
+        </form>
+      </section>
+      <div id="advisories-list" class="cards-list"></div>
+    </section>
+
+    <section id="view-operator-dashboard" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h2>Operator Desk Summary</h2>
+          <p class="section-sub">Live revenue, booking status distribution, and corridor demand.</p>
+        </div>
+        <div class="section-controls">
+          <button type="button" id="refresh-operator-btn" class="btn btn-secondary">Refresh Summary</button>
+        </div>
+      </div>
+      <div id="operator-stats-grid" class="stats-grid"></div>
+      <section class="panel view-panel">
+        <h3>Bookings by Status</h3>
+        <div id="operator-status-breakdown" class="breakdown-grid"></div>
+      </section>
+    </section>
+
+    <section id="view-operator-bookings" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <h2>All Corridor Bookings</h2>
+          <p class="section-sub">Inspect all passenger bookings across the corridor.</p>
+        </div>
+        <div class="section-controls">
+          <label for="op-bookings-status-filter" class="sr-only">Filter all bookings by status</label>
+          <select id="op-bookings-status-filter" class="select-input">
+            <option value="">All statuses</option>
+            <option value="held">Held</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="boarded">Boarded</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <button type="button" id="refresh-op-bookings-btn" class="btn btn-secondary">Refresh</button>
+        </div>
+      </div>
+      <div id="op-bookings-list" class="cards-list"></div>
+      <div id="op-bookings-pagination" class="pagination-bar hidden">
+        <button type="button" id="op-bookings-prev-btn" class="btn btn-outline-dark">Previous</button>
+        <span id="op-bookings-page-info" class="page-info"></span>
+        <button type="button" id="op-bookings-next-btn" class="btn btn-outline-dark">Next</button>
+      </div>
+    </section>
+
+    <section id="view-operator-holds" class="view-section hidden">
+      <section class="panel view-panel">
+        <div class="section-header compact">
+          <div>
+            <h2>Release Stale Holds</h2>
+            <p class="section-sub">Cancel unpaid held bookings created more than 15 minutes before the desk clock (2026-12-01 09:00:00).</p>
+          </div>
+        </div>
+        <div class="holds-actions">
+          <button type="button" id="release-holds-btn" class="btn btn-primary">Release Stale Holds</button>
+        </div>
+        <div id="release-holds-result" class="parsed-box hidden"></div>
+      </section>
+    </section>
   </main>
+
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card">
+      <h2 id="confirm-title">Confirm Action</h2>
+      <p id="confirm-body" class="modal-body"></p>
+      <div class="modal-actions">
+        <button type="button" id="confirm-cancel-btn" class="btn btn-outline-dark">Cancel</button>
+        <button type="button" id="confirm-accept-btn" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
 
   <script src="js/api.js"></script>
   <script src="js/app.js"></script>
