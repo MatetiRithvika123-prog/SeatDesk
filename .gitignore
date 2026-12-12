@@ -1,0 +1,9 @@
+.env
+*.db
+notifications.log
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+seed.json
+Assignment
